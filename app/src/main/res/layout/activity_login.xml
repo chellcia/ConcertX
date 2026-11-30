@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="31dp"
+        android:paddingTop="130dp"
+        android:paddingBottom="40dp">
+
+        <TextView
+            android:id="@+id/tvLoginTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/poppins_bold"
+            android:gravity="center"
+            android:text="Welcome back!"
+            android:textColor="#000000"
+            android:textSize="32sp" />
+
+        <!-- Username -->
+        <TextView
+            android:id="@+id/tvLabelLoginUsername"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="36dp"
+            android:fontFamily="@font/poppins_regular"
+            android:text="Username"
+            android:textColor="#000000"
+            android:textSize="15sp" />
+
+        <EditText
+            android:id="@+id/etUsername"
+            android:layout_width="match_parent"
+            android:layout_height="59dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_input_gray"
+            android:fontFamily="@font/poppins_regular"
+            android:inputType="text"
+            android:paddingHorizontal="16dp"
+            android:textColor="#000000"
+            android:textSize="14sp" />
+
+        <!-- Password + Toggle Eye -->
+        <TextView
+            android:id="@+id/tvLabelLoginPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/poppins_regular"
+            android:text="Password"
+            android:textColor="#000000"
+            android:textSize="15sp" />
+
+        <FrameLayout
+            android:id="@+id/flLoginPasswordContainer"
+            android:layout_width="match_parent"
+            android:layout_height="59dp"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/bg_input_gray">
+
+            <EditText
+                android:id="@+id/etPassword"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:fontFamily="@font/poppins_regular"
+                android:inputType="textPassword"
+                android:paddingStart="16dp"
+                android:paddingEnd="48dp"
+                android:textColor="#000000"
+                android:textSize="14sp" />
+
+            <ImageView
+                android:id="@+id/ivToggleLoginPassword"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="16dp"
+                android:contentDescription="Toggle Password Visibility"
+                android:src="@drawable/ic_eye_off" />
+        </FrameLayout>
+
+        <!-- Sign In Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSignIn"
+            android:layout_width="match_parent"
+            android:layout_height="59dp"
+            android:layout_marginTop="40dp"
+            android:backgroundTint="#F75F06"
+            android:fontFamily="@font/poppins_semibold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Sign In"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            app:cornerRadius="30dp" />
+
+        <!-- Don't have an account? Register -->
+        <TextView
+            android:id="@+id/tvToRegister"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="@font/poppins_regular"
+            android:gravity="center"
+            android:padding="4dp"
+            android:text="Don't have an account? Register"
+            android:textColor="#000000"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+</ScrollView>

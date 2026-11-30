@@ -1,7 +1,7 @@
 package com.example.mtslab.models
 
 data class Concert(
-    val concertID: Int = 0,
+    val concertID: Int,
     val title: String,
     val artist: String,
     val venue: String,
