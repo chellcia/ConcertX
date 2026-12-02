@@ -8,7 +8,6 @@
     android:background="#FFFFFF">
 
     <!-- Header -->
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="64dp"
@@ -22,19 +21,19 @@
             android:text="ConcertX"
             android:textColor="#111111"
             android:textSize="21sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold" />
 
         <ImageView
             android:layout_width="25dp"
             android:layout_height="25dp"
             android:src="@drawable/ticket_dart"
             android:scaleType="fitCenter"
-            android:contentDescription="ConcertX ticket"/>
+            android:contentDescription="ConcertX ticket" />
 
         <View
             android:layout_width="0dp"
             android:layout_height="1dp"
-            android:layout_weight="1"/>
+            android:layout_weight="1" />
 
         <ImageView
             android:id="@+id/btnSearch"
@@ -44,101 +43,115 @@
             android:background="@drawable/bg_orange_circle"
             android:src="@drawable/ic_search"
             android:scaleType="fitCenter"
-            android:contentDescription="Search"/>
+            android:contentDescription="Search" />
     </LinearLayout>
 
-
-    <!-- Heading -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="10dp"
-        android:text="Discover upcoming events!"
-        android:textColor="#111111"
-        android:textSize="21sp"
-        android:textStyle="bold"/>
-
-    <!-- Filter -->
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:scrollbars="none"
-        android:paddingStart="20dp"
-        android:paddingEnd="12dp">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/chipAll"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:text="All concerts"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold"
-                android:textSize="13sp"
-                android:background="@drawable/bg_chip_selected"/>
-
-            <TextView
-                android:id="@+id/chipJakarta"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:layout_marginStart="10dp"
-                android:gravity="center"
-                android:paddingHorizontal="18dp"
-                android:text="Jakarta"
-                android:textColor="#111111"
-                android:textStyle="bold"
-                android:textSize="13sp"
-                android:background="@drawable/bg_chip"/>
-
-            <TextView
-                android:id="@+id/chipSurabaya"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:layout_marginStart="10dp"
-                android:gravity="center"
-                android:paddingHorizontal="18dp"
-                android:text="Surabaya"
-                android:textColor="#111111"
-                android:textStyle="bold"
-                android:textSize="13sp"
-                android:background="@drawable/bg_chip"/>
-
-            <TextView
-                android:id="@+id/chipYogyakarta"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:layout_marginStart="10dp"
-                android:gravity="center"
-                android:paddingHorizontal="18dp"
-                android:text="Yogyakarta"
-                android:textColor="#111111"
-                android:textStyle="bold"
-                android:textSize="13sp"
-                android:background="@drawable/bg_chip"/>
-        </LinearLayout>
-    </HorizontalScrollView>
-
-    <!-- Concert List -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvConcerts"
+    <!-- Konten Home (Heading + Filter + RecyclerView) -->
+    <LinearLayout
+        android:id="@+id/homeContentContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:paddingHorizontal="8dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
-        android:clipToPadding="false"/>
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="10dp"
+            android:text="Discover upcoming events!"
+            android:textColor="#111111"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:paddingStart="20dp"
+            android:paddingEnd="12dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="16dp"
+                    android:text="All concerts"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold"
+                    android:textSize="13sp"
+                    android:background="@drawable/bg_chip_selected" />
+
+                <TextView
+                    android:id="@+id/chipJakarta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="10dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="18dp"
+                    android:text="Jakarta"
+                    android:textColor="#111111"
+                    android:textStyle="bold"
+                    android:textSize="13sp"
+                    android:background="@drawable/bg_chip" />
+
+                <TextView
+                    android:id="@+id/chipSurabaya"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="10dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="18dp"
+                    android:text="Surabaya"
+                    android:textColor="#111111"
+                    android:textStyle="bold"
+                    android:textSize="13sp"
+                    android:background="@drawable/bg_chip" />
+
+                <TextView
+                    android:id="@+id/chipYogyakarta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="10dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="18dp"
+                    android:text="Yogyakarta"
+                    android:textColor="#111111"
+                    android:textStyle="bold"
+                    android:textSize="13sp"
+                    android:background="@drawable/bg_chip" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvConcerts"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:paddingHorizontal="8dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:clipToPadding="false" />
+    </LinearLayout>
+
+    <!-- Wadah ProfileFragment -->
+    <FrameLayout
+        android:id="@+id/fragmentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone" />
 
     <!-- Bottom Navigation -->
     <LinearLayout
+        android:id="@+id/bottomNavBar"
         android:layout_width="match_parent"
         android:layout_height="58dp"
         android:orientation="horizontal"
@@ -147,6 +160,7 @@
         android:elevation="8dp">
 
         <LinearLayout
+            android:id="@+id/tabHome"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -154,21 +168,24 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/tvIconHome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="⌂"
                 android:textSize="25sp"
-                android:textColor="#F45B00"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+                android:textColor="#F45B00" />
 
             <TextView
+                android:id="@+id/tvLabelHome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="home"
                 android:textSize="11sp"
-                android:textColor="#F45B00"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+                android:textColor="#F45B00" />
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/tabTransaction"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -176,20 +193,23 @@
             android:orientation="vertical">
 
             <ImageView
+                android:id="@+id/ivIconTransaction"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_transaction"
-                android:contentDescription="Transaction"/>
+                android:contentDescription="Transaction" />
 
             <TextView
+                android:id="@+id/tvLabelTransaction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="transaction"
                 android:textSize="11sp"
-                android:textColor="#111111"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+                android:textColor="#111111" />
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/tabProfile"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -197,18 +217,20 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/tvIconProfile"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="♙"
                 android:textSize="23sp"
-                android:textColor="#111111"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+                android:textColor="#111111" />
 
             <TextView
+                android:id="@+id/tvLabelProfile"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="profile"
                 android:textSize="11sp"
-                android:textColor="#111111"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+                android:textColor="#111111" />
         </LinearLayout>
 
     </LinearLayout>

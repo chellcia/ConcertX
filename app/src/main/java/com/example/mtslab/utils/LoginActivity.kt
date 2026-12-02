@@ -140,7 +140,7 @@ class LoginActivity : AppCompatActivity() {
                 ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.SEND_SMS), 101)
             }
         } catch (_: Exception) {
-            // Aman diabaikan di emulator tanpa dukungan SMS
+
         }
     }
 }

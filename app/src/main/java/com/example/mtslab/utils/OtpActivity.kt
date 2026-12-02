@@ -1,6 +1,5 @@
 package com.example.mtslab.utils
 
-import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PorterDuff
@@ -14,6 +13,7 @@ import android.text.Spanned
 import android.text.TextWatcher
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
+import android.util.Log
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
@@ -102,8 +102,7 @@ class OtpActivity : AppCompatActivity() {
             }
 
             if (inputCode == currentOtpCode) {
-                val sharedPref = getSharedPreferences("UserSession", Context.MODE_PRIVATE)
-                sharedPref.edit().putInt("LOGGED_USER_ID", userId).apply()
+                SessionManager(this).createLoginSession(userId)
 
                 val intent = Intent(this, MainActivity::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -123,6 +122,7 @@ class OtpActivity : AppCompatActivity() {
             resendAttempts++
             currentOtpCode = (100000..999999).random().toString()
             otpTime = System.currentTimeMillis()
+            Log.d("CONCERTX_OTP", "Resend OTP (#$resendAttempts) untuk $phoneNumber: $currentOtpCode")
             etOtpCode.text.clear()
 
             try {
