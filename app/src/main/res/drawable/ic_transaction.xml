@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Body dompet -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#111111"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M3,8 L18.5,8 C19.6,8 20.5,8.9 20.5,10 L20.5,19 C20.5,20.1 19.6,21 18.5,21 L5,21 C3.9,21 3,20.1 3,19 Z"/>
+
+    <!-- Bagian tutup dompet -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#111111"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4,8 L4,6.5 L17.5,2.5 L17.5,8"/>
+
+    <!-- Slot kartu -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#111111"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M15,12 L20.5,12 L20.5,17 L15,17 C13.6,17 12.5,15.9 12.5,14.5 C12.5,13.1 13.6,12 15,12 Z"/>
+
+    <path
+        android:fillColor="#111111"
+        android:pathData="M15.5,14.5a0.8,0.8 0,1 0,0 1.6a0.8,0.8 0,0 0,0 -1.6"/>
+</vector>

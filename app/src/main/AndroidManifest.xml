@@ -27,6 +27,10 @@
             android:value="YOUR_GOOGLE_MAPS_API_KEY" />
 
         <activity
+            android:name=".ConcertDetailActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".utils.DartActivity"
             android:exported="true">
             <intent-filter>
