@@ -110,7 +110,6 @@ class LoginActivity : AppCompatActivity() {
                 val otpTime = System.currentTimeMillis()
 
                 sendSmsOtpSafe(user.phoneNumber, otpCode)
-                Log.d("CONCERTX_OTP", "OTP untuk ${user.username}: $otpCode")
 
                 val intent = Intent(this, OtpActivity::class.java).apply {
                     putExtra("USER_ID", user.userID)

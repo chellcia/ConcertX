@@ -36,6 +36,7 @@ class OtpActivity : AppCompatActivity() {
     private var otpTime: Long = 0L
     private var resendAttempts: Int = 0
     private var isCooldown: Boolean = false
+    private var cooldownEndTime: Long = 0L
     private var expiryTimer: CountDownTimer? = null
     private var resendCooldownTimer: CountDownTimer? = null
 
@@ -52,8 +53,12 @@ class OtpActivity : AppCompatActivity() {
 
         val userId = intent.getIntExtra("USER_ID", -1)
         val phoneNumber = intent.getStringExtra("PHONE_NUMBER") ?: ""
-        currentOtpCode = intent.getStringExtra("OTP_CODE") ?: ""
-        otpTime = intent.getLongExtra("OTP_TIME", System.currentTimeMillis())
+        currentOtpCode = savedInstanceState?.getString("KEY_OTP_CODE")
+            ?: intent.getStringExtra("OTP_CODE") ?: ""
+        otpTime = savedInstanceState?.getLong("KEY_OTP_TIME")
+            ?: intent.getLongExtra("OTP_TIME", System.currentTimeMillis())
+        resendAttempts = savedInstanceState?.getInt("KEY_RESEND_ATTEMPTS", 0) ?: 0
+        cooldownEndTime = savedInstanceState?.getLong("KEY_COOLDOWN_END_TIME", 0L) ?: 0L
 
         val llOtpDots = findViewById<LinearLayout>(R.id.llOtpDots)
         val etOtpCode = findViewById<EditText>(R.id.etOtpCode)
@@ -72,6 +77,11 @@ class OtpActivity : AppCompatActivity() {
         styleResendText(tvResend, "Didn't receive the code? Send again", "Send again")
         updateDots(dots, 0)
         startExpiryTimer(tvOtpTimer, otpTime)
+
+        val remainingCooldown = cooldownEndTime - System.currentTimeMillis()
+        if (remainingCooldown > 0L) {
+            startCooldownTimer(tvResend, remainingCooldown)
+        }
 
         llOtpDots.setOnClickListener {
             etOtpCode.requestFocus()
@@ -122,7 +132,6 @@ class OtpActivity : AppCompatActivity() {
             resendAttempts++
             currentOtpCode = (100000..999999).random().toString()
             otpTime = System.currentTimeMillis()
-            Log.d("CONCERTX_OTP", "Resend OTP (#$resendAttempts) untuk $phoneNumber: $currentOtpCode")
             etOtpCode.text.clear()
 
             try {
@@ -140,7 +149,8 @@ class OtpActivity : AppCompatActivity() {
             }
 
             startExpiryTimer(tvOtpTimer, otpTime)
-            startCooldownTimer(tvResend)
+            cooldownEndTime = System.currentTimeMillis() + 30000L
+            startCooldownTimer(tvResend, 30000L)
         }
     }
 
@@ -197,12 +207,13 @@ class OtpActivity : AppCompatActivity() {
         }.start()
     }
 
-    private fun startCooldownTimer(tvResend: TextView) {
+    private fun startCooldownTimer(tvResend: TextView, durationMs: Long = 30000L) {
         isCooldown = true
+        tvResend.isEnabled = false
         resendCooldownTimer?.cancel()
-        resendCooldownTimer = object : CountDownTimer(30000L, 1000L) {
+        resendCooldownTimer = object : CountDownTimer(durationMs, 1000L) {
             override fun onTick(millisUntilFinished: Long) {
-                val sec = millisUntilFinished / 1000
+                val sec = (millisUntilFinished + 999L) / 1000L
                 styleResendText(
                     tvResend,
                     "Didn't receive the code? Send again (${sec}s)",
@@ -212,9 +223,19 @@ class OtpActivity : AppCompatActivity() {
 
             override fun onFinish() {
                 isCooldown = false
+                cooldownEndTime = 0L
+                tvResend.isEnabled = true
                 styleResendText(tvResend, "Didn't receive the code? Send again", "Send again")
             }
         }.start()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("KEY_OTP_CODE", currentOtpCode)
+        outState.putLong("KEY_OTP_TIME", otpTime)
+        outState.putInt("KEY_RESEND_ATTEMPTS", resendAttempts)
+        outState.putLong("KEY_COOLDOWN_END_TIME", cooldownEndTime)
     }
 
     override fun onDestroy() {

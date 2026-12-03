@@ -1,23 +1,32 @@
 package com.example.mtslab
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.mtslab.database.DatabaseHelper
 import com.example.mtslab.utils.SessionManager
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.OnMapReadyCallback
+import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MarkerOptions
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
 import android.widget.FrameLayout
 
-class ConcertDetailActivity : AppCompatActivity() {
+class ConcertDetailActivity : AppCompatActivity(), OnMapReadyCallback {
 
     private lateinit var dbHelper: DatabaseHelper
 
-    private lateinit var txtQuantity: TextView
+    private lateinit var etQuantity: EditText
     private lateinit var txtTotal: TextView
     private lateinit var txtStock: TextView
     private lateinit var btnBuy: Button
@@ -26,6 +35,9 @@ class ConcertDetailActivity : AppCompatActivity() {
     private var currentStock = 0
     private var ticketPrice = 0
     private var quantity = 1
+    private var venueLatitude = 0.0
+    private var venueLongitude = 0.0
+    private var venueName = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,7 +45,7 @@ class ConcertDetailActivity : AppCompatActivity() {
 
         dbHelper = DatabaseHelper(this)
 
-        txtQuantity = findViewById(R.id.txtQuantity)
+        etQuantity = findViewById(R.id.etQuantity)
         txtTotal = findViewById(R.id.txtTotal)
         txtStock = findViewById(R.id.txtDetailStock)
         btnBuy = findViewById(R.id.btnBuy)
@@ -93,6 +105,14 @@ class ConcertDetailActivity : AppCompatActivity() {
 
         txtStock.text = "Available Stock: $currentStock"
 
+        venueLatitude = concert.latitude
+        venueLongitude = concert.longitude
+        venueName = concert.venue
+
+        val mapFragment = supportFragmentManager
+            .findFragmentById(R.id.mapFragment) as? SupportMapFragment
+        mapFragment?.getMapAsync(this)
+
         val imageResource = resources.getIdentifier(
             concert.image?.lowercase(),
             "drawable",
@@ -132,38 +152,42 @@ class ConcertDetailActivity : AppCompatActivity() {
             finish()
         }
 
-        findViewById<Button>(R.id.btnMinus).setOnClickListener {
-            if (quantity > 1) {
-                quantity--
-                updateQuantity()
-            }
-        }
+        btnBuy.isEnabled = false
+        btnBuy.alpha = 0.5f
+        txtTotal.text = formatRupiah(0)
 
-        findViewById<Button>(R.id.btnPlus).setOnClickListener {
-            if (quantity < currentStock) {
-                quantity++
-                updateQuantity()
+        etQuantity.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                val qty = s?.toString()?.trim()?.toIntOrNull()
+                val isValid = qty != null && qty > 0 && qty <= currentStock
+                btnBuy.isEnabled = isValid
+                btnBuy.alpha = if (isValid) 1f else 0.5f
+                txtTotal.text = if (qty != null && qty > 0) formatRupiah(ticketPrice * qty) else formatRupiah(0)
             }
-        }
+        })
 
         btnBuy.setOnClickListener {
             buyTickets()
         }
-
-        updateQuantity()
-    }
-
-    private fun updateQuantity() {
-        txtQuantity.text = quantity.toString()
-        txtTotal.text = formatRupiah(ticketPrice * quantity)
-
-        btnBuy.isEnabled = currentStock > 0
-        btnBuy.alpha = if (currentStock > 0) 1f else 0.5f
     }
 
     private fun buyTickets() {
-        if (quantity <= 0 || quantity > currentStock) {
+        val rawInput = etQuantity.text.toString().trim()
+        if (rawInput.isEmpty()) {
+            Toast.makeText(this, "Quantity cannot be empty", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val qty = rawInput.toIntOrNull()
+        if (qty == null || qty <= 0) {
             Toast.makeText(this, "Invalid ticket quantity", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (qty > currentStock) {
+            Toast.makeText(this, "Insufficient ticket stock", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -178,7 +202,7 @@ class ConcertDetailActivity : AppCompatActivity() {
         val success = dbHelper.purchaseTicket(
             userId = userId,
             concertId = concertId,
-            quantity = quantity
+            quantity = qty
         )
 
         if (success) {
@@ -207,6 +231,16 @@ class ConcertDetailActivity : AppCompatActivity() {
         } catch (e: Exception) {
             date
         }
+    }
+
+    override fun onMapReady(googleMap: GoogleMap) {
+        val venueLocation = LatLng(venueLatitude, venueLongitude)
+        googleMap.addMarker(
+            MarkerOptions()
+                .position(venueLocation)
+                .title(venueName)
+        )
+        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(venueLocation, 15f))
     }
 
     override fun onDestroy() {

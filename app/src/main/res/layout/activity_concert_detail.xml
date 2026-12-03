@@ -144,12 +144,11 @@
                 android:background="#E8E8E8"
                 android:clipToOutline="true">
 
-                <TextView
+                <androidx.fragment.app.FragmentContainerView
+                    android:id="@+id/mapFragment"
+                    android:name="com.google.android.gms.maps.SupportMapFragment"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:text="Google Maps will be added here"
-                    android:textColor="#777777" />
+                    android:layout_height="match_parent" />
             </FrameLayout>
 
             <!-- Quantity -->
@@ -173,39 +172,16 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <Button
-                    android:id="@+id/btnMinus"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:padding="0dp"
-                    android:text="−"
-                    android:textSize="14sp"
-                    android:textColor="#FFFFFF"
-                    android:backgroundTint="#F45B00" />
-
-                <TextView
-                    android:id="@+id/txtQuantity"
-                    android:layout_width="42dp"
+                <EditText
+                    android:id="@+id/etQuantity"
+                    android:layout_width="100dp"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="1"
+                    android:hint="Qty"
+                    android:inputType="number"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:textColor="#111111" />
-
-                <Button
-                    android:id="@+id/btnPlus"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:padding="0dp"
-                    android:text="+"
-                    android:textSize="14sp"
-                    android:textColor="#FFFFFF"
-                    android:backgroundTint="#F45B00" />
 
                 <TextView
                     android:id="@+id/txtDetailStock"
@@ -225,7 +201,8 @@
         android:layout_width="56dp"
         android:layout_height="56dp"
         android:layout_gravity="top|start"
-        android:layout_margin="12dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="40dp"
         android:background="@drawable/bg_orange_circle"
         android:clickable="true"
         android:focusable="true"

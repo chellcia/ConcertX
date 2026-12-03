@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">mtsLab</string>
+    <string name="my_transactions">My Transactions</string>
+    <string name="empty_transactions">You don\'t have any transactions yet.</string>
+    <string name="concert_title">Concert Title</string>
+    <string name="artist">Artist</string>
+    <string name="transaction_quantity">Quantity: %1$d</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="welcome_message">Welcome to ConcertX!</string>
+    <string name="my_transactions_button">My Transactions</string>
 </resources>

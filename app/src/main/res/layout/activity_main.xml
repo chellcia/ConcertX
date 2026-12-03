@@ -5,6 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:fitsSystemWindows="true"
     android:background="#FFFFFF">
 
     <!-- Header -->
@@ -150,89 +151,14 @@
         android:visibility="gone" />
 
     <!-- Bottom Navigation -->
-    <LinearLayout
-        android:id="@+id/bottomNavBar"
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/bottomNavigation"
         android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:orientation="horizontal"
-        android:gravity="center"
+        android:layout_height="wrap_content"
         android:background="#FFFFFF"
-        android:elevation="8dp">
-
-        <LinearLayout
-            android:id="@+id/tabHome"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvIconHome"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="⌂"
-                android:textSize="25sp"
-                android:textColor="#F45B00" />
-
-            <TextView
-                android:id="@+id/tvLabelHome"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="home"
-                android:textSize="11sp"
-                android:textColor="#F45B00" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/tabTransaction"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:id="@+id/ivIconTransaction"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_transaction"
-                android:contentDescription="Transaction" />
-
-            <TextView
-                android:id="@+id/tvLabelTransaction"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="transaction"
-                android:textSize="11sp"
-                android:textColor="#111111" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/tabProfile"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvIconProfile"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="♙"
-                android:textSize="23sp"
-                android:textColor="#111111" />
-
-            <TextView
-                android:id="@+id/tvLabelProfile"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="profile"
-                android:textSize="11sp"
-                android:textColor="#111111" />
-        </LinearLayout>
-
-    </LinearLayout>
+        app:itemIconTint="#F45B00"
+        app:itemTextColor="#111111"
+        app:menu="@menu/bottom_navigation_menu" />
 
 </LinearLayout>

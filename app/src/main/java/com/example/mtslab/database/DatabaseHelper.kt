@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.example.mtslab.models.User
 import com.example.mtslab.models.Concert
+import com.example.mtslab.models.Transaction
 
 class DatabaseHelper(context: Context) :
     SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
@@ -313,5 +314,184 @@ class DatabaseHelper(context: Context) :
 
         cursor.close()
         return concert
+    }
+
+    fun getTransactionsByUser(userID: Int): List<Pair<Transaction, Concert>> {
+        val db = readableDatabase
+        val transactions = mutableListOf<Pair<Transaction, Concert>>()
+
+        val query = """
+        SELECT
+            t.TransactionID,
+            t.UserID,
+            t.ConcertID,
+            t.Quantity,
+            c.Title,
+            c.Artist,
+            c.Venue,
+            c.City,
+            c.Latitude,
+            c.Longitude,
+            c.Date,
+            c.Price,
+            c.Image,
+            c.Description,
+            c.Stock
+        FROM Transactions t
+        INNER JOIN Concerts c ON t.ConcertID = c.ConcertID
+        WHERE t.UserID = ?
+    """.trimIndent()
+
+        val cursor = db.rawQuery(query, arrayOf(userID.toString()))
+
+        if (cursor.moveToFirst()) {
+            do {
+                val transaction = Transaction(
+                    transactionID = cursor.getInt(cursor.getColumnIndexOrThrow("TransactionID")),
+                    userID = cursor.getInt(cursor.getColumnIndexOrThrow("UserID")),
+                    concertID = cursor.getInt(cursor.getColumnIndexOrThrow("ConcertID")),
+                    quantity = cursor.getInt(cursor.getColumnIndexOrThrow("Quantity"))
+                )
+
+                val concert = Concert(
+                    concertID = transaction.concertID,
+                    title = cursor.getString(cursor.getColumnIndexOrThrow("Title")),
+                    artist = cursor.getString(cursor.getColumnIndexOrThrow("Artist")),
+                    venue = cursor.getString(cursor.getColumnIndexOrThrow("Venue")),
+                    city = cursor.getString(cursor.getColumnIndexOrThrow("City")),
+                    latitude = cursor.getDouble(cursor.getColumnIndexOrThrow("Latitude")),
+                    longitude = cursor.getDouble(cursor.getColumnIndexOrThrow("Longitude")),
+                    date = cursor.getString(cursor.getColumnIndexOrThrow("Date")),
+                    price = cursor.getInt(cursor.getColumnIndexOrThrow("Price")),
+                    image = cursor.getString(cursor.getColumnIndexOrThrow("Image")),
+                    description = cursor.getString(cursor.getColumnIndexOrThrow("Description")),
+                    stock = cursor.getInt(cursor.getColumnIndexOrThrow("Stock"))
+                )
+
+                transactions.add(Pair(transaction, concert))
+
+            } while (cursor.moveToNext())
+        }
+
+        cursor.close()
+        return transactions
+    }
+
+    fun updateTransactionQuantity(
+        transactionID: Int,
+        userID: Int,
+        newQuantity: Int
+    ): Boolean {
+        if (newQuantity <= 0) return false
+
+        val db = writableDatabase
+        db.beginTransaction()
+
+        return try {
+            val cursor = db.rawQuery(
+                "SELECT ConcertID, Quantity FROM $TABLE_TRANSACTION WHERE TransactionID = ? AND UserID = ?",
+                arrayOf(transactionID.toString(), userID.toString())
+            )
+
+            if (!cursor.moveToFirst()) {
+                cursor.close()
+                return false
+            }
+
+            val concertID = cursor.getInt(0)
+            val oldQuantity = cursor.getInt(1)
+            cursor.close()
+
+            val difference = newQuantity - oldQuantity
+
+            if (difference > 0) {
+                val stockResult = db.compileStatement(
+                    "UPDATE $TABLE_CONCERTS SET Stock = Stock - ? WHERE ConcertID = ? AND Stock >= ?"
+                ).apply {
+                    bindLong(1, difference.toLong())
+                    bindLong(2, concertID.toLong())
+                    bindLong(3, difference.toLong())
+                }.executeUpdateDelete()
+
+                if (stockResult == 0) return false
+
+            } else if (difference < 0) {
+                db.execSQL(
+                    "UPDATE $TABLE_CONCERTS SET Stock = Stock + ? WHERE ConcertID = ?",
+                    arrayOf(-difference, concertID)
+                )
+            }
+
+            val values = ContentValues().apply {
+                put("Quantity", newQuantity)
+            }
+
+            val result = db.update(
+                TABLE_TRANSACTION,
+                values,
+                "TransactionID = ? AND UserID = ?",
+                arrayOf(transactionID.toString(), userID.toString())
+            )
+
+            if (result > 0) {
+                db.setTransactionSuccessful()
+                true
+            } else {
+                false
+            }
+
+        } catch (_: Exception) {
+            false
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun deleteTransaction(
+        transactionID: Int,
+        userID: Int
+    ): Boolean {
+        val db = writableDatabase
+        db.beginTransaction()
+
+        return try {
+            val cursor = db.rawQuery(
+                "SELECT ConcertID, Quantity FROM $TABLE_TRANSACTION WHERE TransactionID = ? AND UserID = ?",
+                arrayOf(transactionID.toString(), userID.toString())
+            )
+
+            val concertID: Int
+            val quantity: Int
+
+            cursor.use {
+                if (!it.moveToFirst()) return false
+
+                concertID = it.getInt(0)
+                quantity = it.getInt(1)
+            }
+
+            val deleted = db.delete(
+                TABLE_TRANSACTION,
+                "TransactionID = ? AND UserID = ?",
+                arrayOf(transactionID.toString(), userID.toString())
+            )
+
+            if (deleted > 0) {
+                db.execSQL(
+                    "UPDATE $TABLE_CONCERTS SET Stock = Stock + ? WHERE ConcertID = ?",
+                    arrayOf(quantity, concertID)
+                )
+
+                db.setTransactionSuccessful()
+                true
+            } else {
+                false
+            }
+
+        } catch (_: Exception) {
+            false
+        } finally {
+            db.endTransaction()
+        }
     }
 }

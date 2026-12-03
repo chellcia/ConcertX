@@ -14,6 +14,8 @@ import com.example.mtslab.adapter.ConcertAdapter
 import com.example.mtslab.database.DatabaseHelper
 import com.example.mtslab.models.Concert
 import com.example.mtslab.network.ConcertApiService
+import com.example.mtslab.utils.TransactionActivity
+import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class MainActivity : AppCompatActivity() {
 
@@ -22,7 +24,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var rvConcerts: RecyclerView
     private lateinit var concertAdapter: ConcertAdapter
 
+    private val allConcerts = ArrayList<Concert>()
     private val concertList = ArrayList<Concert>()
+    private var selectedCity: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,55 +52,74 @@ class MainActivity : AppCompatActivity() {
         val homeContentContainer = findViewById<View>(R.id.homeContentContainer)
         val fragmentContainer = findViewById<View>(R.id.fragmentContainer)
 
-        val tabHome = findViewById<View>(R.id.tabHome)
-        val tabProfile = findViewById<View>(R.id.tabProfile)
+        val bottomNavigation = findViewById<BottomNavigationView>(R.id.bottomNavigation)
 
-        val tvIconHome = findViewById<TextView>(R.id.tvIconHome)
-        val tvLabelHome = findViewById<TextView>(R.id.tvLabelHome)
-        val tvIconProfile = findViewById<TextView>(R.id.tvIconProfile)
-        val tvLabelProfile = findViewById<TextView>(R.id.tvLabelProfile)
+        val chipAll = findViewById<TextView>(R.id.chipAll)
+        val chipJakarta = findViewById<TextView>(R.id.chipJakarta)
+        val chipSurabaya = findViewById<TextView>(R.id.chipSurabaya)
+        val chipYogyakarta = findViewById<TextView>(R.id.chipYogyakarta)
+        val chips = listOf(chipAll, chipJakarta, chipSurabaya, chipYogyakarta)
 
-        val activeColor = Color.parseColor("#F45B00")
-        val inactiveColor = Color.parseColor("#111111")
-
-        tabHome.setOnClickListener {
-            fragmentContainer.visibility = View.GONE
-            homeContentContainer.visibility = View.VISIBLE
-
-            tvIconHome.setTextColor(activeColor)
-            tvLabelHome.setTextColor(activeColor)
-            tvIconProfile.setTextColor(inactiveColor)
-            tvLabelProfile.setTextColor(inactiveColor)
+        fun selectCity(city: String?, activeChip: TextView) {
+            selectedCity = city
+            for (chip in chips) {
+                if (chip == activeChip) {
+                    chip.setBackgroundResource(R.drawable.bg_chip_selected)
+                    chip.setTextColor(Color.parseColor("#FFFFFF"))
+                } else {
+                    chip.setBackgroundResource(R.drawable.bg_chip)
+                    chip.setTextColor(Color.parseColor("#111111"))
+                }
+            }
+            applyCityFilter()
         }
 
-        tabProfile.setOnClickListener {
-            homeContentContainer.visibility = View.GONE
-            fragmentContainer.visibility = View.VISIBLE
+        chipAll.setOnClickListener { selectCity(null, chipAll) }
+        chipJakarta.setOnClickListener { selectCity("Jakarta", chipJakarta) }
+        chipSurabaya.setOnClickListener { selectCity("Surabaya", chipSurabaya) }
+        chipYogyakarta.setOnClickListener { selectCity("Yogyakarta", chipYogyakarta) }
 
-            tvIconHome.setTextColor(inactiveColor)
-            tvLabelHome.setTextColor(inactiveColor)
-            tvIconProfile.setTextColor(activeColor)
-            tvLabelProfile.setTextColor(activeColor)
+        findViewById<View>(R.id.btnSearch).setOnClickListener {
+            startActivity(Intent(this, SearchActivity::class.java))
+        }
 
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, ProfileFragment())
-                .commit()
+        bottomNavigation.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_home -> {
+                    fragmentContainer.visibility = View.GONE
+                    homeContentContainer.visibility = View.VISIBLE
+                    true
+                }
+                R.id.nav_transaction -> {
+                    startActivity(Intent(this, TransactionActivity::class.java))
+                    false
+                }
+                R.id.nav_profile -> {
+                    homeContentContainer.visibility = View.GONE
+                    fragmentContainer.visibility = View.VISIBLE
+                    supportFragmentManager.beginTransaction()
+                        .replace(R.id.fragmentContainer, ProfileFragment())
+                        .commit()
+                    true
+                }
+                else -> false
+            }
         }
     }
 
     private fun loadConcertsFromDatabase() {
-        concertList.clear()
-        concertList.addAll(dbHelper.getAllConcerts())
-        concertAdapter.notifyDataSetChanged()
+        allConcerts.clear()
+        allConcerts.addAll(dbHelper.getAllConcerts())
+        applyCityFilter()
     }
 
     private fun syncConcerts() {
         concertApiService.fetchConcerts(
             dbHelper = dbHelper,
             onSuccess = { concerts ->
-                concertList.clear()
-                concertList.addAll(concerts)
-                concertAdapter.notifyDataSetChanged()
+                allConcerts.clear()
+                allConcerts.addAll(concerts)
+                applyCityFilter()
                 Log.d("ConcertAPI", "Jumlah konser: ${concerts.size}")
             },
             onError = { error ->
@@ -108,6 +131,29 @@ class MainActivity : AppCompatActivity() {
                 ).show()
             }
         )
+    }
+
+    private fun normalizeCity(city: String): String {
+        return when (val normalized = city.trim().lowercase()) {
+            "jogjakarta", "jogja", "yogyakarta" -> "yogyakarta"
+            else -> normalized
+        }
+    }
+
+    private fun applyCityFilter() {
+        concertList.clear()
+        val cityFilter = selectedCity
+        if (cityFilter == null) {
+            concertList.addAll(allConcerts)
+        } else {
+            val targetCity = normalizeCity(cityFilter)
+            for (concert in allConcerts) {
+                if (normalizeCity(concert.city) == targetCity) {
+                    concertList.add(concert)
+                }
+            }
+        }
+        concertAdapter.notifyDataSetChanged()
     }
 
     override fun onDestroy() {
